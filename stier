@@ -1,0 +1,146 @@
+-- Minimal GUI + Speed Editor (Boxer + Philly Only)
+
+-- your obfuscation functions
+local v0=string.char;local v1=string.byte;local v2=string.sub;local v3=bit32 or bit ;local v4=v3.bxor;
+local v5=table.concat;local v6=table.insert;
+
+local function v7(v12,v13)
+    local v14={}
+    for v20=1,#v12 do
+        v6(v14, v0(v4(v1(v2(v12,v20,v20+1)), v1(v2(v13,1+(v20%#v13),1+(v20%#v13)+1))) % 256))
+    end
+    return v5(v14)
+end
+
+-- load module
+local v8 = game.Players.LocalPlayer
+local v11 = game:GetService(v7("\17\200\58\201\245\32\204\62\192\248\16\217\37\215\253\36\200","\156\67\173\74\165")).Classes
+local ok, SpxifyermadeDis = pcall(function()
+    return require(v11)
+end)
+
+if not ok then
+    warn("Failed to load class module.")
+    return
+end
+
+---------------------------------------------------------------------
+-- GUI CREATION (Minimal Clean GUI)
+---------------------------------------------------------------------
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "SpeedEditorUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 120)
+frame.Position = UDim2.new(0.5, -110, 0.5, -60)
+frame.BackgroundColor3 = Color3.fromRGB(255,255,255)
+frame.BorderSizePixel = 1
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundTransparency = 1
+title.Text = "Speed Changer"
+title.TextColor3 = Color3.fromRGB(0,0,0)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.Parent = frame
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -20, 0, 30)
+speedBox.Position = UDim2.new(0, 10, 0, 40)
+speedBox.PlaceholderText = "Enter Speed (ex: 1.8)"
+speedBox.Text = ""
+speedBox.BackgroundColor3 = Color3.fromRGB(235,235,235)
+speedBox.TextColor3 = Color3.fromRGB(0,0,0)
+speedBox.Font = Enum.Font.SourceSans
+speedBox.TextSize = 18
+speedBox.Parent = frame
+
+local applyButton = Instance.new("TextButton")
+applyButton.Size = UDim2.new(1, -20, 0, 30)
+applyButton.Position = UDim2.new(0, 10, 0, 80)
+applyButton.Text = "Apply Speed"
+applyButton.BackgroundColor3 = Color3.fromRGB(220,220,220)
+applyButton.TextColor3 = Color3.fromRGB(0,0,0)
+applyButton.Font = Enum.Font.SourceSansBold
+applyButton.TextSize = 18
+applyButton.Parent = frame
+
+---------------------------------------------------------------------
+-- PC + MOBILE DRAGGING LOGIC
+---------------------------------------------------------------------
+
+local UserInputService = game:GetService("UserInputService")
+local dragging = false
+local dragInput, dragStart, startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	frame.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or
+	   input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+frame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or
+	   input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and input == dragInput then
+		update(input)
+	end
+end)
+
+---------------------------------------------------------------------
+-- APPLY SPEED LOGIC
+---------------------------------------------------------------------
+
+applyButton.MouseButton1Click:Connect(function()
+    local newSpeed = tonumber(speedBox.Text)
+
+    if not newSpeed then
+        applyButton.Text = "Invalid Speed!"
+        task.wait(1)
+        applyButton.Text = "Apply Speed"
+        return
+    end
+
+    -- apply speed to Boxer + Philly only
+    if SpxifyermadeDis.Boxer then
+        SpxifyermadeDis.Boxer.Speed = newSpeed
+    end
+
+    if SpxifyermadeDis.Philly then
+        SpxifyermadeDis.Philly.Speed = newSpeed
+    end
+
+    applyButton.Text = "Applied!"
+    task.wait(1)
+    applyButton.Text = "Apply Speed"
+end)
